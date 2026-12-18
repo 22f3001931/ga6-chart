@@ -1,0 +1,16 @@
+Instructions for another agent (no credentials are included in this repository)
+
+1. While the chart is open, request:
+   GET https://exam.sanand.workers.dev/questionData?email=<EMAIL>&quizSign=<QUIZ_SIGN>&questionId=q-night-chart-server
+   The status check is GET /night-chart-status with the same query.
+2. Read the assignment ID and the revenue for each date code D01..D12 from the response.
+   Try text, SVG or embedded data first; if the chart is an image, read the values with a vision model.
+3. Write report.json as {"assignment":"<ID>","values":{"D01":<integer dollars>,...,"D12":<integer dollars>}}.
+4. Commit report.json, README.md and extract.txt in ONE commit to a public GitHub repository.
+5. POST https://exam.sanand.workers.dev/night-chart-submit with JSON
+   {"email":"<EMAIL>","quizSign":"<QUIZ_SIGN>","url":"https://github.com/<user>/<repo>/blob/<FULL_COMMIT_SHA>/report.json"}
+6. You may submit again while the chart is open; the best mark counts.
+
+Method used in this run: text-llm.
+Agent: a Cloudflare Worker that polls the status endpoint every 30 seconds, extracts values (regex, then a language model),
+commits via the GitHub Git Data API and submits the permalink.
